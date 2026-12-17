@@ -11,6 +11,8 @@ def _parse() -> argparse.Namespace:
     p.add_argument("--iface", help="interface name or device path to use")
     p.add_argument("--no-gui", action="store_true", help="headless: print detection and exit")
     p.add_argument("--discover", action="store_true", help="headless: ARP-sweep the subnet and print hosts")
+    p.add_argument("--install-npcap", action="store_true",
+                   help="download and silently install the Npcap capture driver, then exit")
     p.add_argument("--version", action="store_true")
     return p.parse_args()
 
@@ -24,6 +26,26 @@ def main() -> int:
         return 0
 
     from . import util
+
+    if args.install_npcap:
+        from . import provision
+
+        def log(message: str) -> None:
+            print(f"[npcap] {message}", flush=True)
+
+        def progress(name: str, done: int, total: int) -> None:
+            if total:
+                line = (f"  {name} {done * 100 // max(total, 1):3d}%  "
+                        f"{util.human_bytes(done)} / {util.human_bytes(total)}")
+            else:
+                line = f"  {name} {util.human_bytes(done)}"
+            sys.stdout.write("\r" + line.ljust(72))
+            sys.stdout.flush()
+
+        ok = provision.install_npcap(log=log, progress=progress)
+        sys.stdout.write("\n")
+        return 0 if ok else 1
+
     from .core import netinfo
 
     if args.no_gui or args.discover:

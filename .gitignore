@@ -12,3 +12,7 @@ error.log
 
 # Offline pip wheelhouse (python -m pip download -r requirements.txt -d wheels)
 wheels/
+
+# Auto-downloaded Npcap installer / first-run prompt marker
+tools/downloads/
+tools/.npcap-prompted

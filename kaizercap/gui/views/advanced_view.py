@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import os
 import platform
+import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
 from typing import Any
 
 from ... import APP_NAME, __version__, util
@@ -325,6 +326,12 @@ class AdvancedView(View):
                  bg=theme.PANEL, padx=8, pady=4).pack(side="left")
         w.Button(row, "Copy diagnostics", self._copy_diag, kind="ghost",
                  bg=theme.PANEL, padx=8, pady=4).pack(side="left", padx=(6, 0))
+        w.Button(row, "Install Npcap", self._install_npcap, icon="download",
+                 kind="default", bg=theme.PANEL, padx=8, pady=4
+                 ).pack(side="left", padx=(6, 0))
+        self._npcap_busy = False
+        self.npcap_status = dim(card.body, "", wraplength=560, justify="left")
+        self.npcap_status.pack(anchor="w", pady=(4, 0))
 
     def _build_danger(self, parent: tk.Misc) -> None:
         card = self._section(parent, "Teardown",
@@ -689,6 +696,69 @@ class AdvancedView(View):
             self.toast("diagnostics copied", "good")
         except Exception:
             pass
+
+    def _set_npcap_status(self, text: str) -> None:
+        try:
+            self.npcap_status.configure(text=util.truncate(" ".join(text.split()), 96))
+        except Exception:
+            pass
+
+    def _install_npcap(self) -> None:
+        from ... import provision
+        if getattr(self, "_npcap_busy", False):
+            self.toast("Npcap installation is already running", "info")
+            return
+        if provision.npcap_installed():
+            self.toast("Npcap is already installed", "info")
+            return
+        if not messagebox.askyesno(
+                "Install Npcap",
+                "Download and install Npcap (the packet capture driver) from npcap.com?\n\n"
+                "Windows will ask for Administrator rights. Capture and interception "
+                "stay limited until it is installed.",
+                parent=self.winfo_toplevel()):
+            return
+        self._npcap_busy = True
+        self._set_npcap_status("starting Npcap download ...")
+        self.toast("installing Npcap in the background ...", "info")
+
+        def log(message: str) -> None:
+            try:
+                self.after(0, lambda m=message: self._set_npcap_status(m))
+            except Exception:
+                pass
+
+        def progress(name: str, done: int, total: int) -> None:
+            if total:
+                text = (f"Npcap: {done * 100 // max(total, 1)}% "
+                        f"({util.human_bytes(done)} / {util.human_bytes(total)})")
+            else:
+                text = f"Npcap: {util.human_bytes(done)}"
+            try:
+                self.after(0, lambda t=text: self._set_npcap_status(t))
+            except Exception:
+                pass
+
+        def work() -> None:
+            ok = False
+            try:
+                ok = provision.install_npcap(log=log, progress=progress)
+            except Exception as exc:  # pragma: no cover - defensive
+                log(f"Npcap install failed: {exc}")
+            try:
+                self.after(0, lambda: self._npcap_done(ok))
+            except Exception:
+                pass
+
+        threading.Thread(target=work, name="kc-npcap", daemon=True).start()
+
+    def _npcap_done(self, ok: bool) -> None:
+        self._npcap_busy = False
+        self._refresh_diag()
+        if ok:
+            self.toast("Npcap installed", "good")
+        else:
+            self.toast("Npcap was not installed - see Advanced -> Diagnostics", "warn")
 
     def _stop_all(self) -> None:
         # Stop the autopilot thread first: it re-arms poisoning every cycle, so

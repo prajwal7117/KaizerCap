@@ -13,3 +13,17 @@ cryptography>=41.0.0
 
 # Brotli decoding for compressed HTTP bodies (optional in the code, installed for you here)
 brotli>=1.1.0
+
+# ---------------------------------------------------------------------------
+# System dependency (NOT a pip package):
+#
+#   Npcap  -  packet capture driver for Windows, free from https://npcap.com
+#             Needed for live capture and ARP interception. KaizerCap still
+#             opens without it in limited / read-only mode.
+#
+# Install it automatically (Administrator / UAC prompt):
+#   KaizerCap.cmd --install-npcap
+#   python run.py --install-npcap
+# or in the GUI:  Advanced -> Diagnostics -> Install Npcap
+# The installer is downloaded from https://npcap.com/dist/ into tools/downloads.
+# ---------------------------------------------------------------------------

@@ -15,16 +15,36 @@ and the whole capture → forward → observe pipeline runs inside the process.
 
 1. Install **Python 3.10+** from <https://www.python.org/downloads/> and tick
    **Add python.exe to PATH**.
-2. Install **Npcap** from <https://npcap.com> (WinPcap API-compatible mode is fine).
-3. Open a terminal in this folder and install the packages:
+2. Install the pip packages:
 
 ```bat
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-`KaizerCap.cmd` also runs `pip install -r requirements.txt` automatically the
-first time it starts, so a normal user only has to double-click it.
+That is all you need to install by hand — `KaizerCap.cmd` runs
+`pip install -r requirements.txt` automatically when packages are missing and
+offers to download **Npcap** (the free packet capture driver from
+<https://npcap.com>) on first start.
+
+**Can anyone run it?** Yes — on Windows 10/11 with Python 3.10+, double-click
+`KaizerCap.cmd` and accept the UAC prompt. The launcher installs the Python
+packages and, if Npcap is missing, asks whether to download and silently
+install the latest installer from <https://npcap.com/dist/>. You can also skip
+the prompt and install/repair Npcap directly:
+
+```bat
+KaizerCap.cmd --install-npcap
+:: or, without the launcher:
+python run.py --install-npcap
+```
+
+In the GUI the same option is under **Advanced → Diagnostics → Install
+Npcap**. The installer is cached in `tools/downloads/`, so an offline rerun
+works; for a completely offline PC download `npcap-*.exe` from npcap.com and
+run it once (Administrator). Npcap's default install mode is all KaizerCap and
+scapy need; "WinPcap API-compatible mode" is optional. Without Npcap,
+KaizerCap still opens in limited / read-only mode.
 
 **Offline / venue setup (no internet at the stall):** download the packages
 once on a PC that has internet, copy the `wheels` folder together with the
@@ -47,8 +67,9 @@ python -m pip install --no-index --find-links wheels -r requirements.txt
 3. Accept the UAC prompt.
 
 The launcher checks for Python and the required packages, installs anything
-missing, and then starts the app elevated so raw sockets, ARP poisoning and
-userspace forwarding work.
+missing, offers to download and install Npcap when it is missing, and then
+starts the app elevated so raw sockets, ARP poisoning and userspace forwarding
+work.
 
 If Windows asks for permission again, choose **Yes** — Administrator is what
 lets KaizerCap see other devices' traffic and redirect them.
@@ -59,7 +80,7 @@ lets KaizerCap see other devices' traffic and redirect them.
 |---|---|
 | Windows 10 / 11 | Windows-first build |
 | Python 3.10+ | `python` or the `py -3` launcher |
-| Npcap | “WinPcap API-compatible mode” is fine; install from npcap.com |
+| Npcap | Packet capture driver; free from <https://npcap.com>. Auto-download/install: `KaizerCap.cmd --install-npcap`, `python run.py --install-npcap` or **Advanced → Diagnostics → Install Npcap** |
 | Administrator | Required for capture, ARP interception and redirects |
 | `scapy`, `Pillow`, `cryptography`, `brotli` | Listed in `requirements.txt`; installed by the launcher (`cryptography` powers HTTPS interception, `brotli` decodes Brotli-compressed HTTP bodies) |
 
