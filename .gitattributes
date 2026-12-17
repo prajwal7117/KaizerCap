@@ -1,0 +1,2 @@
+# Windows batch launchers must keep CRLF line endings even in GitHub ZIP downloads
+*.cmd -text
