@@ -9,6 +9,19 @@ every connected device — all in one native desktop app.
 KaizerCap is not a wrapper around a web UI. Every view is drawn with Tk/ttk,
 and the whole capture → forward → observe pipeline runs inside the process.
 
+> [!TIP]
+> **Anyone can run it — no coding needed.** Install **Python 3.10+** from
+> <https://www.python.org/downloads/> (tick **Add python.exe to PATH**), then
+> double-click **`KaizerCap.cmd`** and accept the UAC prompt. The launcher
+> automatically installs the required Python packages and, if **Npcap** (the
+> free packet capture driver) is missing, offers to download and install it
+> from <https://npcap.com> for you.
+>
+> Manual options: `KaizerCap.cmd --install-npcap` · `python run.py --install-npcap`
+> · in the GUI: **Advanced → Diagnostics → Install Npcap**.
+
+**Related project:** [KaizerScan](https://github.com/prajwal7117/KaizerScan) — autonomous web/API vulnerability scanner with GUI, CLI and reports.
+
 ---
 
 ## Install requirements (new PC / showcase laptop)
