@@ -1,0 +1,15 @@
+# KaizerCap runtime requirements (Windows 10/11, Python 3.10+)
+#
+# Install online:
+#   python -m pip install -r requirements.txt
+#
+# Offline / showcase venue (download once where there is internet):
+#   python -m pip download -r requirements.txt -d wheels
+#   python -m pip install --no-index --find-links wheels -r requirements.txt
+
+scapy>=2.5.0
+Pillow>=9.0.0
+cryptography>=41.0.0
+
+# Brotli decoding for compressed HTTP bodies (optional in the code, installed for you here)
+brotli>=1.1.0

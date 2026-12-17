@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# KaizerCap runtime files
+error.log
+*.pcap
+*.pcapng
+
+# Offline pip wheelhouse (python -m pip download -r requirements.txt -d wheels)
+wheels/
